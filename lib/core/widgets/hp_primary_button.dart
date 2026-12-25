@@ -1,30 +1,49 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_spacing.dart';
+
 /// Reusable full-capsule primary CTA button matching Stitch `DESIGN.md`.
+/// Supports an optional trailing icon (e.g. `Next ->` in Onboarding).
 class HpPrimaryButton extends StatelessWidget {
   const HpPrimaryButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.icon,
+    this.trailingIcon,
+    this.leadingIcon,
   });
 
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final IconData? trailingIcon;
+  final IconData? leadingIcon;
 
   @override
   Widget build(BuildContext context) {
-    if (icon != null) {
-      return FilledButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(label),
-      );
-    }
+    final theme = Theme.of(context);
+
     return FilledButton(
       onPressed: onPressed,
-      child: Text(label),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (leadingIcon != null) ...[
+            Icon(leadingIcon, size: 18),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onPrimary,
+            ),
+          ),
+          if (trailingIcon != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Icon(trailingIcon, size: 18),
+          ],
+        ],
+      ),
     );
   }
 }
