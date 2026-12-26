@@ -11,9 +11,9 @@ import '../../domain/services/skin_colour_analysis_service.dart';
 import '../state/skin_colour_controller.dart';
 import '../widgets/ethical_guidance_banner.dart';
 
-/// Hub dashboard for Module 8: Skin & Colour Studio.
-/// Connects Skin Tone Scanner, Virtual Colour Try-On, Personal Colour Report
-/// & Lookbook, Face & Hand Skincare Education, and Skincare Routine Builder.
+/// Hub dashboard for Skin & Colour Studio.
+/// Shows a clean empty state when no skin analysis has been performed yet
+/// (never auto-selecting a default skin tone!).
 class SkinColourStudioScreen extends StatelessWidget {
   const SkinColourStudioScreen({super.key});
 
@@ -39,7 +39,7 @@ class SkinColourStudioScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
 
                 Text(
-                  'INCLUSIVE COLOUR & CARE ATELIER',
+                  'PERSONAL COLOUR & REAL PHOTO STUDIO',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.secondary,
                   ),
@@ -51,20 +51,20 @@ class SkinColourStudioScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Discover shades that harmonize with your natural tone, experiment with clothing, makeup, nails, and jewellery, and build calm daily skincare rituals.',
+                  'Analyse your natural skin tone from your own photographs or select manually, then try recommended colours without altering your complexion.',
                   style: theme.textTheme.bodyMedium,
                 ),
 
                 const SizedBox(height: AppSpacing.lg),
 
                 const EthicalGuidanceBanner(
-                  title: 'Celebrating Every Natural Skin Tone',
+                  title: 'Your Original Photo Stays Natural',
                   body: SkinColourAnalysisService.ethicalPrinciplesNote,
                 ),
 
                 const SizedBox(height: AppSpacing.xl),
 
-                // Active Personal Colour Summary Card
+                // Active Personal Colour Profile Card OR Clean Empty State
                 HpCard(
                   backgroundColor: colorScheme.surfaceContainer,
                   padding: const EdgeInsets.all(AppSpacing.lg),
@@ -74,18 +74,25 @@ class SkinColourStudioScreen extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            width: 40,
-                            height: 40,
+                            width: 44,
+                            height: 44,
                             decoration: BoxDecoration(
-                              color: (analysis?.approximateShade ??
-                                      studio.selectedShade)
-                                  .previewColor,
+                              color: analysis != null
+                                  ? analysis.approximateShade.previewColor
+                                  : colorScheme.surfaceContainerLowest,
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: AppColors.mutedGold,
                                 width: 1.5,
                               ),
                             ),
+                            child: analysis == null
+                                ? Icon(
+                                    Icons.palette_outlined,
+                                    size: 20,
+                                    color: colorScheme.primary,
+                                  )
+                                : null,
                           ),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
@@ -95,13 +102,13 @@ class SkinColourStudioScreen extends StatelessWidget {
                                 Text(
                                   analysis != null
                                       ? '${analysis.approximateShade.label} · ${analysis.undertone.label} Undertone'
-                                      : 'Personal Colour Profile',
+                                      : 'No Skin Analysis Yet',
                                   style: theme.textTheme.titleMedium,
                                 ),
                                 Text(
                                   analysis != null
-                                      ? analysis.seasonStyleFamily
-                                      : 'Run optional scanner or choose your shade manually',
+                                      ? '${analysis.seasonStyleFamily} · ${analysis.confidence.label}'
+                                      : 'Upload optional photographs or select your skin tone manually to begin.',
                                   style: theme.textTheme.bodyMedium,
                                 ),
                               ],
@@ -110,21 +117,15 @@ class SkinColourStudioScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: HpPrimaryButton(
-                              label: analysis != null
-                                  ? 'View Colour Report'
-                                  : 'Open Skin Tone Scanner',
-                              onPressed: () => Navigator.of(context).pushNamed(
-                                analysis != null
-                                    ? AppRoutes.personalColourProfile
-                                    : AppRoutes.skinToneScanner,
-                              ),
-                            ),
-                          ),
-                        ],
+                      HpPrimaryButton(
+                        label: analysis != null
+                            ? 'View Personal Colour Profile'
+                            : 'Start Personal Colour Analysis',
+                        onPressed: () => Navigator.of(context).pushNamed(
+                          analysis != null
+                              ? AppRoutes.personalColourProfile
+                              : AppRoutes.skinToneScanner,
+                        ),
                       ),
                     ],
                   ),
@@ -140,12 +141,12 @@ class SkinColourStudioScreen extends StatelessWidget {
 
                 _StudioNavCard(
                   icon: Icons.camera_alt_outlined,
-                  title: 'Skin Tone Scanner',
+                  title: 'Personal Colour Analysis',
                   subtitle:
-                      'Optional face, neck & hand photos in natural light + undertone analysis',
+                      'Option A: Upload Face, Hand & Neck photos · Option B: Manual skin tone selection',
                   meta: studio.photoPaths.isEmpty
-                      ? 'Photo optional'
-                      : '${studio.photoPaths.length} local photo(s) added',
+                      ? 'Not yet started'
+                      : '${studio.photoPaths.length} photo(s) uploaded',
                   onTap: () => Navigator.of(context)
                       .pushNamed(AppRoutes.skinToneScanner),
                 ),
@@ -155,8 +156,8 @@ class SkinColourStudioScreen extends StatelessWidget {
                   icon: Icons.palette_outlined,
                   title: 'Virtual Colour Try-On Studio',
                   subtitle:
-                      'Experiment with clothing, lipstick, blush, eyeshadow, nails & jewellery',
-                  meta: 'Compare colours side by side',
+                      'Try clothing drapes, lipstick, blush, eyeshadow, nails & jewellery on your photos',
+                  meta: 'Compare side-by-side & reset anytime',
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.virtualTryOn),
                 ),
@@ -166,7 +167,7 @@ class SkinColourStudioScreen extends StatelessWidget {
                   icon: Icons.bookmarks_outlined,
                   title: 'Personal Colour Profile & Lookbook',
                   subtitle:
-                      'Your personalized colour report, favourite swatches & saved combinations',
+                      'Regional Face/Hand/Neck analysis, complementary colours & saved favourites',
                   meta:
                       '${studio.savedSwatchIds.length} swatches · ${studio.savedCombinations.length} combinations',
                   onTap: () => Navigator.of(context)

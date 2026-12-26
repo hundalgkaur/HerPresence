@@ -2,51 +2,51 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/skin_colour_entities.dart';
 
-/// Inclusive curated mock catalog for Skin & Colour Studio.
+/// Inclusive curated mock catalog for Skin & Colour Studio covering every
+/// requested Clothing, Lipstick, Blush, Eyeshadow, Nail Polish, and Jewellery shade.
 /// Separated cleanly from UI widgets and structured for future REST API feeds.
 abstract final class LocalSkinColourMockData {
   static const List<StudioColourSwatch> colourCatalog = [
-    // A. CLOTHING COLOUR TRY-ON
+    // A. CLOTHING COLOUR DRAPING (Section 4)
     StudioColourSwatch(
-      id: 'cloth_black',
+      id: 'cloth_cream',
       category: TryOnCategory.clothing,
-      name: 'Black',
-      hexValue: 0xFF1F1D1C,
-      note: 'Timeless architectural anchor with crisp presence.',
+      name: 'Cream',
+      hexValue: 0xFFF3EAD8,
+      note: 'Soft warm cream brings luminous softness near the face.',
       recommendedUndertones: [
-        SkinUndertone.cool,
+        SkinUndertone.warm,
         SkinUndertone.neutral,
         SkinUndertone.olive,
-        SkinUndertone.warm,
       ],
-      finish: 'Tailored Wool',
+      finish: 'Silk Crepe',
     ),
     StudioColourSwatch(
-      id: 'cloth_white',
+      id: 'cloth_ivory',
       category: TryOnCategory.clothing,
-      name: 'White',
-      hexValue: 0xFFFAF8F5,
-      note: 'Clean ivory-white brings luminous light near the face.',
+      name: 'Ivory',
+      hexValue: 0xFFFAF6EE,
+      note: 'Clean bridal-ivory neutral with quiet editorial polish.',
       recommendedUndertones: [
         SkinUndertone.cool,
         SkinUndertone.neutral,
         SkinUndertone.warm,
-      ],
-      finish: 'Crisp Poplin',
-    ),
-    StudioColourSwatch(
-      id: 'cloth_navy',
-      category: TryOnCategory.clothing,
-      name: 'Navy',
-      hexValue: 0xFF1E2D4A,
-      note: 'Polished alternative to black for meetings and evenings.',
-      recommendedUndertones: [
-        SkinUndertone.cool,
-        SkinUndertone.neutral,
         SkinUndertone.olive,
-        SkinUndertone.warm,
       ],
-      finish: 'Structured Crepe',
+      finish: 'Tailored Silk',
+    ),
+    StudioColourSwatch(
+      id: 'cloth_olive',
+      category: TryOnCategory.clothing,
+      name: 'Olive Green',
+      hexValue: 0xFF5D6B42,
+      note: 'Grounded botanical green that echoes warm and olive undertones.',
+      recommendedUndertones: [
+        SkinUndertone.warm,
+        SkinUndertone.olive,
+        SkinUndertone.neutral,
+      ],
+      finish: 'Structured Linen',
     ),
     StudioColourSwatch(
       id: 'cloth_burgundy',
@@ -63,18 +63,55 @@ abstract final class LocalSkinColourMockData {
       finish: 'Silk Satin',
     ),
     StudioColourSwatch(
-      id: 'cloth_emerald',
+      id: 'cloth_navy',
       category: TryOnCategory.clothing,
-      name: 'Emerald Green',
-      hexValue: 0xFF195E4A,
-      note: 'Jewel-toned vibrancy that brings radiant warmth and poise.',
+      name: 'Navy Blue',
+      hexValue: 0xFF1E2D4A,
+      note: 'Polished timeless alternative to black for work and evenings.',
+      recommendedUndertones: [
+        SkinUndertone.cool,
+        SkinUndertone.neutral,
+        SkinUndertone.olive,
+        SkinUndertone.warm,
+      ],
+      finish: 'Structured Crepe',
+    ),
+    StudioColourSwatch(
+      id: 'cloth_lavender',
+      category: TryOnCategory.clothing,
+      name: 'Lavender',
+      hexValue: 0xFFC5B4D9,
+      note: 'Airy muted lilac that brings fresh poise to cool and neutral skin.',
+      recommendedUndertones: [
+        SkinUndertone.cool,
+        SkinUndertone.neutral,
+      ],
+      finish: 'Soft Organza',
+    ),
+    StudioColourSwatch(
+      id: 'cloth_terracotta',
+      category: TryOnCategory.clothing,
+      name: 'Terracotta',
+      hexValue: 0xFFB85D43,
+      note: 'Sun-baked clay tone that pairs effortlessly with warm gold.',
       recommendedUndertones: [
         SkinUndertone.warm,
-        SkinUndertone.cool,
+        SkinUndertone.olive,
+      ],
+      finish: 'Raw Silk',
+    ),
+    StudioColourSwatch(
+      id: 'cloth_chocolate',
+      category: TryOnCategory.clothing,
+      name: 'Chocolate Brown',
+      hexValue: 0xFF4D3327,
+      note: 'Rich, grounded neutral with refined editorial depth.',
+      recommendedUndertones: [
+        SkinUndertone.warm,
         SkinUndertone.olive,
         SkinUndertone.neutral,
       ],
-      finish: 'Fluid Silk',
+      finish: 'Tailored Wool',
     ),
     StudioColourSwatch(
       id: 'cloth_pastel_pink',
@@ -89,6 +126,34 @@ abstract final class LocalSkinColourMockData {
       finish: 'Soft Chiffon',
     ),
     StudioColourSwatch(
+      id: 'cloth_emerald',
+      category: TryOnCategory.clothing,
+      name: 'Emerald Green',
+      hexValue: 0xFF195E4A,
+      note: 'Jewel-toned vibrancy that brings radiant warmth and poise.',
+      recommendedUndertones: [
+        SkinUndertone.warm,
+        SkinUndertone.cool,
+        SkinUndertone.olive,
+        SkinUndertone.neutral,
+      ],
+      finish: 'Fluid Silk',
+    ),
+    StudioColourSwatch(
+      id: 'cloth_black',
+      category: TryOnCategory.clothing,
+      name: 'Black',
+      hexValue: 0xFF1F1D1C,
+      note: 'Timeless architectural anchor with crisp presence.',
+      recommendedUndertones: [
+        SkinUndertone.cool,
+        SkinUndertone.neutral,
+        SkinUndertone.olive,
+        SkinUndertone.warm,
+      ],
+      finish: 'Tailored Wool',
+    ),
+    StudioColourSwatch(
       id: 'cloth_beige',
       category: TryOnCategory.clothing,
       name: 'Beige',
@@ -101,89 +166,62 @@ abstract final class LocalSkinColourMockData {
       ],
       finish: 'Cashmere Knit',
     ),
-    StudioColourSwatch(
-      id: 'cloth_chocolate',
-      category: TryOnCategory.clothing,
-      name: 'Chocolate Brown',
-      hexValue: 0xFF4D3327,
-      note: 'Rich, grounded neutral with refined editorial depth.',
-      recommendedUndertones: [
-        SkinUndertone.warm,
-        SkinUndertone.olive,
-        SkinUndertone.neutral,
-      ],
-      finish: 'Tailored Linen',
-    ),
-    StudioColourSwatch(
-      id: 'cloth_dusty_rose',
-      category: TryOnCategory.clothing,
-      name: 'Dusty Rose',
-      hexValue: 0xFFB57A84,
-      note: 'Signature muted rose with understated warmth.',
-      recommendedUndertones: [
-        SkinUndertone.cool,
-        SkinUndertone.neutral,
-        SkinUndertone.olive,
-      ],
-      finish: 'Matte Crepe',
-    ),
-    StudioColourSwatch(
-      id: 'cloth_terracotta',
-      category: TryOnCategory.clothing,
-      name: 'Terracotta',
-      hexValue: 0xFFB85D43,
-      note: 'Sun-baked clay tone that pairs effortlessly with warm gold.',
-      recommendedUndertones: [
-        SkinUndertone.warm,
-        SkinUndertone.olive,
-      ],
-      finish: 'Raw Silk',
-    ),
 
-    // B1. MAKEUP — LIPSTICK COLOURS
+    // B1. MAKEUP — LIPSTICK SHADES (Section 5: Nude, Rose pink, Peach, Coral,
+    // Classic red, Wine, Maroon, Mauve, Brown nude)
     StudioColourSwatch(
-      id: 'lip_rosewood',
+      id: 'lip_nude',
       category: TryOnCategory.lipstick,
-      name: 'Rosewood Nude',
-      hexValue: 0xFFA66064,
-      note: 'Balanced everyday rose-brown for effortless office polish.',
+      name: 'Nude',
+      hexValue: 0xFFC59382,
+      note: 'Soft everyday neutral nude that enhances natural lip depth.',
       recommendedUndertones: [
         SkinUndertone.neutral,
-        SkinUndertone.cool,
-        SkinUndertone.olive,
-      ],
-      finish: 'Satin',
-    ),
-    StudioColourSwatch(
-      id: 'lip_spiced_cinnamon',
-      category: TryOnCategory.lipstick,
-      name: 'Spiced Cinnamon',
-      hexValue: 0xFF9E533E,
-      note: 'Warm terracotta-brown nude with soft natural definition.',
-      recommendedUndertones: [
         SkinUndertone.warm,
-        SkinUndertone.olive,
-        SkinUndertone.neutral,
-      ],
-      finish: 'Velvet Matte',
-    ),
-    StudioColourSwatch(
-      id: 'lip_berry_velvet',
-      category: TryOnCategory.lipstick,
-      name: 'Velvet Berry',
-      hexValue: 0xFF7D2E4B,
-      note: 'Rich plum-berry statement suited to cool and deep tones alike.',
-      recommendedUndertones: [
-        SkinUndertone.cool,
-        SkinUndertone.neutral,
         SkinUndertone.olive,
       ],
       finish: 'Creamy Satin',
     ),
     StudioColourSwatch(
+      id: 'lip_rose_pink',
+      category: TryOnCategory.lipstick,
+      name: 'Rose Pink',
+      hexValue: 0xFFC56E7F,
+      note: 'Fresh rosewood-pink with gentle, effortless daytime polish.',
+      recommendedUndertones: [
+        SkinUndertone.cool,
+        SkinUndertone.neutral,
+      ],
+      finish: 'Satin',
+    ),
+    StudioColourSwatch(
+      id: 'lip_peach',
+      category: TryOnCategory.lipstick,
+      name: 'Peach',
+      hexValue: 0xFFD9876C,
+      note: 'Warm sunlit peach that complements golden and warm undertones.',
+      recommendedUndertones: [
+        SkinUndertone.warm,
+        SkinUndertone.neutral,
+      ],
+      finish: 'Soft Sheen',
+    ),
+    StudioColourSwatch(
+      id: 'lip_coral',
+      category: TryOnCategory.lipstick,
+      name: 'Coral',
+      hexValue: 0xFFD65A4E,
+      note: 'Lively warm coral-rose for festive and daytime energy.',
+      recommendedUndertones: [
+        SkinUndertone.warm,
+        SkinUndertone.olive,
+      ],
+      finish: 'Velvet Satin',
+    ),
+    StudioColourSwatch(
       id: 'lip_crimson_classic',
       category: TryOnCategory.lipstick,
-      name: 'Classic Crimson',
+      name: 'Classic Red',
       hexValue: 0xFF9E212B,
       note: 'Timeless balanced red that lifts every complexion with poise.',
       recommendedUndertones: [
@@ -195,17 +233,56 @@ abstract final class LocalSkinColourMockData {
       finish: 'Soft Matte',
     ),
     StudioColourSwatch(
-      id: 'lip_cocoa_plum',
+      id: 'lip_wine',
       category: TryOnCategory.lipstick,
-      name: 'Cocoa Plum',
-      hexValue: 0xFF643235,
-      note: 'Deep espresso-plum sheen that looks refined across medium-to-deep skin.',
+      name: 'Wine',
+      hexValue: 0xFF72243C,
+      note: 'Rich cabernet-berry statement suited to cool, olive, and deep tones.',
+      recommendedUndertones: [
+        SkinUndertone.cool,
+        SkinUndertone.neutral,
+        SkinUndertone.olive,
+      ],
+      finish: 'Creamy Satin',
+    ),
+    StudioColourSwatch(
+      id: 'lip_maroon',
+      category: TryOnCategory.lipstick,
+      name: 'Maroon',
+      hexValue: 0xFF661D26,
+      note: 'Deep celebratory maroon-red ideal for weddings and evening looks.',
       recommendedUndertones: [
         SkinUndertone.warm,
         SkinUndertone.olive,
         SkinUndertone.neutral,
       ],
-      finish: 'Luminous Balm',
+      finish: 'Velvet Matte',
+    ),
+    StudioColourSwatch(
+      id: 'lip_mauve',
+      category: TryOnCategory.lipstick,
+      name: 'Mauve',
+      hexValue: 0xFF9E6476,
+      note: 'Dusty plum-rose neutral for understated professional elegance.',
+      recommendedUndertones: [
+        SkinUndertone.cool,
+        SkinUndertone.neutral,
+        SkinUndertone.olive,
+      ],
+      finish: 'Satin Matte',
+    ),
+    StudioColourSwatch(
+      id: 'lip_brown_nude',
+      category: TryOnCategory.lipstick,
+      name: 'Brown Nude',
+      hexValue: 0xFF8C5644,
+      note: 'Warm cocoa-cinnamon nude especially flattering across medium-to-deep skin.',
+      recommendedUndertones: [
+        SkinUndertone.warm,
+        SkinUndertone.olive,
+        SkinUndertone.neutral,
+      ],
+      finish: 'Velvet Matte',
     ),
 
     // B2. MAKEUP — BLUSH SHADES
@@ -232,11 +309,8 @@ abstract final class LocalSkinColourMockData {
       category: TryOnCategory.blush,
       name: 'Warm Terracotta',
       hexValue: 0xFFC56C55,
-      note: 'Sculpting clay blush especially harmonious on olive & deeper skin.',
-      recommendedUndertones: [
-        SkinUndertone.warm,
-        SkinUndertone.olive,
-      ],
+      note: 'Sculpting clay blush harmonious on olive & deeper skin.',
+      recommendedUndertones: [SkinUndertone.warm, SkinUndertone.olive],
       finish: 'Cream Velvet',
     ),
     StudioColourSwatch(
@@ -303,7 +377,8 @@ abstract final class LocalSkinColourMockData {
       finish: 'Velvet Matte',
     ),
 
-    // C. NAIL POLISH TRY-ON
+    // C. NAIL POLISH SHADES (Section 6: Nude, Pink, Red, Maroon, Burgundy,
+    // Brown, Wine, Pastel, French manicure)
     StudioColourSwatch(
       id: 'nail_nude',
       category: TryOnCategory.nailPolish,
@@ -341,20 +416,6 @@ abstract final class LocalSkinColourMockData {
       finish: 'High Shine',
     ),
     StudioColourSwatch(
-      id: 'nail_wine',
-      category: TryOnCategory.nailPolish,
-      name: 'Wine',
-      hexValue: 0xFF6B2238,
-      note: 'Deep cabernet lacquer that looks timeless on every skin shade.',
-      recommendedUndertones: [
-        SkinUndertone.cool,
-        SkinUndertone.neutral,
-        SkinUndertone.olive,
-        SkinUndertone.warm,
-      ],
-      finish: 'Gel Gloss',
-    ),
-    StudioColourSwatch(
       id: 'nail_maroon',
       category: TryOnCategory.nailPolish,
       name: 'Maroon',
@@ -368,9 +429,23 @@ abstract final class LocalSkinColourMockData {
       finish: 'Rich Creme',
     ),
     StudioColourSwatch(
+      id: 'nail_burgundy',
+      category: TryOnCategory.nailPolish,
+      name: 'Burgundy',
+      hexValue: 0xFF6B2032,
+      note: 'Deep plum-burgundy shine that looks timeless across all hand tones.',
+      recommendedUndertones: [
+        SkinUndertone.cool,
+        SkinUndertone.warm,
+        SkinUndertone.neutral,
+        SkinUndertone.olive,
+      ],
+      finish: 'Gel Gloss',
+    ),
+    StudioColourSwatch(
       id: 'nail_chocolate',
       category: TryOnCategory.nailPolish,
-      name: 'Chocolate',
+      name: 'Brown',
       hexValue: 0xFF4F3226,
       note: 'Modern espresso-brown nail lacquer with understated warmth.',
       recommendedUndertones: [
@@ -380,8 +455,45 @@ abstract final class LocalSkinColourMockData {
       ],
       finish: 'Satin Creme',
     ),
+    StudioColourSwatch(
+      id: 'nail_wine',
+      category: TryOnCategory.nailPolish,
+      name: 'Wine',
+      hexValue: 0xFF6B2238,
+      note: 'Deep cabernet lacquer with mirror-like editorial sheen.',
+      recommendedUndertones: [
+        SkinUndertone.cool,
+        SkinUndertone.neutral,
+        SkinUndertone.olive,
+        SkinUndertone.warm,
+      ],
+      finish: 'Gel Gloss',
+    ),
+    StudioColourSwatch(
+      id: 'nail_pastel',
+      category: TryOnCategory.nailPolish,
+      name: 'Pastel Blush',
+      hexValue: 0xFFEED3DD,
+      note: 'Airy milky-pastel lacquer for minimal daytime polish.',
+      recommendedUndertones: [SkinUndertone.cool, SkinUndertone.neutral],
+      finish: 'Milky Sheer',
+    ),
+    StudioColourSwatch(
+      id: 'nail_french',
+      category: TryOnCategory.nailPolish,
+      name: 'French Manicure',
+      hexValue: 0xFFF2DFD5,
+      note: 'Sheer blush base with a crisp delicate ivory tip — timeless everywhere.',
+      recommendedUndertones: [
+        SkinUndertone.warm,
+        SkinUndertone.cool,
+        SkinUndertone.neutral,
+        SkinUndertone.olive,
+      ],
+      finish: 'Classic French',
+    ),
 
-    // D. JEWELLERY COLOUR TRY-ON
+    // D. JEWELLERY METALS & PEARLS
     StudioColourSwatch(
       id: 'jewel_gold',
       category: TryOnCategory.jewellery,
@@ -434,7 +546,7 @@ abstract final class LocalSkinColourMockData {
     ),
   ];
 
-  /// Feature 4: Five separate, safe, evidence-conscious skincare educational guides.
+  /// Five safe, evidence-conscious skincare educational guides.
   static const List<SkincareEducationTopic> skincareTopics = [
     SkincareEducationTopic(
       id: 'topic_hand_care',
@@ -561,9 +673,8 @@ abstract final class LocalSkinColourMockData {
     ),
   ];
 
-  /// Feature 5: Default checklists for all 4 skincare & self-care routines.
+  /// Default checklists for all 4 skincare & self-care routines.
   static const List<SkincareRoutineStep> defaultRoutineSteps = [
-    // Morning skincare routine
     SkincareRoutineStep(
       id: 'rt_am_cleanse',
       routineType: SkincareRoutineType.morning,
@@ -582,8 +693,6 @@ abstract final class LocalSkinColourMockData {
       title: 'Broad-spectrum SPF 30+ (face, neck & lips)',
       detail: 'Choose a comfortable no-white-cast formula for daily UV protection.',
     ),
-
-    // Evening skincare routine
     SkincareRoutineStep(
       id: 'rt_pm_cleanse',
       routineType: SkincareRoutineType.evening,
@@ -602,8 +711,6 @@ abstract final class LocalSkinColourMockData {
       title: 'Soothing lip & corner-of-mouth balm',
       detail: 'Lock in comfort overnight to prevent dry irritation.',
     ),
-
-    // Hand-care routine
     SkincareRoutineStep(
       id: 'rt_hand_spf',
       routineType: SkincareRoutineType.handCare,
@@ -622,8 +729,6 @@ abstract final class LocalSkinColourMockData {
       title: 'Wear gloves for dishes or household cleaners',
       detail: 'Shields skin barrier from harsh surfactants.',
     ),
-
-    // Weekly self-care routine
     SkincareRoutineStep(
       id: 'rt_wk_pillowcase',
       routineType: SkincareRoutineType.weekly,

@@ -15,9 +15,11 @@ import '../../domain/services/skin_colour_analysis_service.dart';
 import '../state/skin_colour_controller.dart';
 import '../widgets/ethical_guidance_banner.dart';
 
-/// Feature 1: Skin Tone Scanner with optional Face, Neck, and Back-of-Hand
-/// capture/upload, explicit privacy consent, daylight guidance, and inclusive
-/// non-diagnostic approximate colour analysis results.
+/// Personal Colour Analysis screen offering TWO clear, independent options:
+/// - Option A: Upload Photographs (3 separate optional slots: Face, Hand, Neck & Upper-Body)
+/// - Option B: Manual Skin Tone Selection (Fair..Deep + Warm/Cool/Neutral/Olive/Unsure)
+///
+/// Never pre-selects a default skin tone or fabricates analysis when empty.
 class SkinToneScannerScreen extends StatelessWidget {
   const SkinToneScannerScreen({super.key});
 
@@ -44,9 +46,9 @@ class SkinToneScannerScreen extends StatelessWidget {
                 Text(SkinColourAnalysisService.privacyNotice),
                 SizedBox(height: AppSpacing.md),
                 Text(
-                  '• Uploading a photo is completely optional.\n'
-                  '• Photos are never used for medical diagnosis.\n'
-                  '• You can remove any captured photo at any time.',
+                  '• Your original photos are never altered, filtered, or uploaded externally.\n'
+                  '• Photos stay temporary for this session unless you opt in to save them locally.\n'
+                  '• You can replace or remove any photograph at any time.',
                 ),
               ],
             ),
@@ -94,7 +96,7 @@ class SkinToneScannerScreen extends StatelessWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('${zone.label} saved locally on your device.'),
+            content: Text('${zone.label} added for local analysis.'),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -123,191 +125,357 @@ class SkinToneScannerScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
 
                 Text(
-                  'OPTIONAL PHOTO & UNDERTONE GUIDE',
+                  'PERSONAL COLOUR ANALYSIS',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.secondary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Skin Tone Scanner',
+                  'Discover Your Natural Palette',
                   style: theme.textTheme.headlineLarge,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Optionally capture or upload face, neck, and hand photos — or select your closest natural depth and undertone directly.',
+                  'Choose how you would like to begin — upload optional daylight photographs or select your skin depth and undertone manually.',
                   style: theme.textTheme.bodyMedium,
                 ),
 
                 const SizedBox(height: AppSpacing.lg),
 
-                const EthicalGuidanceBanner(
-                  title: 'Natural Indirect Daylight Tip',
-                  body:
-                      '${SkinColourAnalysisService.daylightGuidance}\n\n${SkinColourAnalysisService.singlePhotoDisclaimer}',
-                  icon: Icons.wb_sunny_outlined,
-                ),
-
-                const SizedBox(height: AppSpacing.xl),
-
-                // Privacy & Consent Card
-                HpCard(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      'Local Photo Consent (Optional)',
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    subtitle: Text(
-                      SkinColourAnalysisService.privacyNotice,
-                      style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
-                    ),
-                    value: studio.photoConsentGranted,
-                    onChanged: (val) => studio.setPhotoConsent(val),
+                // Two Clear Analysis Options Switcher (Responsive, never overflows)
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainer,
+                    borderRadius: AppRadii.pill,
+                    border: Border.all(color: colorScheme.outlineVariant),
                   ),
-                ),
-
-                const SizedBox(height: AppSpacing.lg),
-
-                // Optional Photo Capture Slots: Face, Neck, Back of Hand
-                Text(
-                  '1. Optional Photographs',
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                for (final zone in StudioPhotoZone.values) ...[
-                  _PhotoZoneCard(
-                    zone: zone,
-                    photoPath: studio.photoPathFor(zone),
-                    onTakePhoto: () => _handlePhotoAction(
-                      context,
-                      studio,
-                      zone,
-                      ImageSource.camera,
-                    ),
-                    onUploadPhoto: () => _handlePhotoAction(
-                      context,
-                      studio,
-                      zone,
-                      ImageSource.gallery,
-                    ),
-                    onRemove: () => studio.removePhoto(zone),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-
-                const SizedBox(height: AppSpacing.sm),
-
-                // Approximate Shade & Undertone Calibration Selector (works with or without photos)
-                Text(
-                  '2. Approximate Shade & Undertone',
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Choose the tone closest to your natural skin in indirect daylight. Automated AI lighting calibration will be added in a future backend release.',
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const SizedBox(height: AppSpacing.md),
-
-                HpCard(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Approximate Skin Shade',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: SkinShadeDepth.values.map((shade) {
-                          final selected = studio.selectedShade == shade;
-                          return ChoiceChip(
-                            avatar: CircleAvatar(
-                              backgroundColor: shade.previewColor,
-                              radius: 10,
+                  child: Row(
+                    children: ColourAnalysisMethod.values.map((method) {
+                      final isSelected = studio.analysisMethod == method;
+                      return Expanded(
+                        child: GestureDetector(
+                          onTap: () => studio.setAnalysisMethod(method),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.sm + 2,
                             ),
-                            label: Text(shade.label),
-                            selected: selected,
-                            onSelected: (_) => studio.selectShade(shade),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      Text(
-                        'Undertone',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: SkinUndertone.values.map((tone) {
-                          final selected = studio.selectedUndertone == tone;
-                          return ChoiceChip(
-                            label: Text(tone.label),
-                            selected: selected,
-                            onSelected: (_) => studio.selectUndertone(tone),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        studio.selectedUndertone.summary,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: AppSpacing.lg),
-
-                HpPrimaryButton(
-                  label: 'Generate Colour Analysis',
-                  leadingIcon: Icons.auto_awesome_outlined,
-                  onPressed: () async {
-                    await studio.runSkinToneAnalysis();
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Approximate personal colour profile generated locally.',
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? colorScheme.primary
+                                  : Colors.transparent,
+                              borderRadius: AppRadii.pill,
+                            ),
+                            child: Text(
+                              method.label,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: isSelected
+                                    ? colorScheme.onPrimary
+                                    : colorScheme.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          behavior: SnackBarBehavior.floating,
                         ),
                       );
-                  },
+                    }).toList(),
+                  ),
                 ),
 
-                // Analysis Result Interface
-                if (result != null) ...[
-                  const SizedBox(height: AppSpacing.xl),
-                  _SkinAnalysisResultCard(result: result),
+                const SizedBox(height: AppSpacing.lg),
+
+                if (studio.analysisMethod ==
+                    ColourAnalysisMethod.uploadPhotos) ...[
+                  const EthicalGuidanceBanner(
+                    title: 'Photo Guidelines for Best Results',
+                    body:
+                        '• Use natural daylight where possible\n'
+                        '• Avoid beauty filters and coloured lighting\n'
+                        '• Keep your face, hands & nails, or neck & upper chest clearly visible',
+                    icon: Icons.wb_sunny_outlined,
+                  ),
                   const SizedBox(height: AppSpacing.md),
-                  OutlinedButton.icon(
+
+                  // Privacy & Temporary-vs-Saved Photo Controls (Section 11)
+                  HpCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            'Allow local on-device photo analysis',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 14,
+                            ),
+                          ),
+                          subtitle: Text(
+                            'Photos stay private on your device and are never altered.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 12,
+                            ),
+                          ),
+                          value: studio.photoConsentGranted,
+                          onChanged: studio.setPhotoConsent,
+                        ),
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            'Keep photos saved locally (optional)',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 14,
+                            ),
+                          ),
+                          subtitle: Text(
+                            studio.persistUploadedPhotos
+                                ? 'Saved locally on-device until you remove them.'
+                                : 'Session-only — photos are not permanently stored.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 12,
+                            ),
+                          ),
+                          value: studio.persistUploadedPhotos,
+                          onChanged: studio.setPersistUploadedPhotos,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: AppSpacing.lg),
+
+                  Text(
+                    'Option A · Upload Optional Photographs',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Upload one photo first or all three — Face, Hand, and Neck are analysed independently.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  for (final zone in StudioPhotoZone.values) ...[
+                    _PhotoZoneCard(
+                      zone: zone,
+                      photoPath: studio.photoPathFor(zone),
+                      onTakePhoto: () => _handlePhotoAction(
+                        context,
+                        studio,
+                        zone,
+                        ImageSource.camera,
+                      ),
+                      onUploadPhoto: () => _handlePhotoAction(
+                        context,
+                        studio,
+                        zone,
+                        ImageSource.gallery,
+                      ),
+                      onRemove: () async {
+                        await studio.removePhoto(zone);
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text('${zone.label} removed.'),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+
+                  const SizedBox(height: AppSpacing.sm),
+
+                  HpPrimaryButton(
+                    label: studio.isAnalyzingPhotos
+                        ? 'Analysing Uploaded Photographs...'
+                        : 'Analyse Uploaded Photographs',
+                    leadingIcon: Icons.auto_awesome_outlined,
+                    onPressed: (!studio.hasAnyPhoto || studio.isAnalyzingPhotos)
+                        ? null
+                        : () async {
+                            final analyzed =
+                                await studio.analyzeUploadedPhotos();
+                            if (!context.mounted || analyzed == null) return;
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Regional skin tone analysis complete.',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                          },
+                  ),
+                  if (!studio.hasAnyPhoto) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Upload at least one photograph above, or switch to Manual Selection.',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ] else ...[
+                  // OPTION B: Manual Skin Tone Selection
+                  Text(
+                    'Option B · Manual Skin Tone Selection',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Prefer not to upload photographs? Choose your closest natural skin depth and undertone below — you can update these anytime.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  HpCard(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '1. Skin Depth',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: SkinShadeDepth.values.map((shade) {
+                            final selected = studio.manualShade == shade;
+                            return ChoiceChip(
+                              avatar: CircleAvatar(
+                                backgroundColor: shade.previewColor,
+                                radius: 10,
+                              ),
+                              label: Text(shade.label),
+                              selected: selected,
+                              onSelected: (_) =>
+                                  studio.selectManualShade(shade),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
+                          '2. Undertone',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: SkinUndertone.values.map((tone) {
+                            final selected = studio.manualUndertone == tone;
+                            return ChoiceChip(
+                              label: Text(tone.label),
+                              selected: selected,
+                              onSelected: (_) =>
+                                  studio.selectManualUndertone(tone),
+                            );
+                          }).toList(),
+                        ),
+                        if (studio.manualUndertone != null) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            studio.manualUndertone!.summary,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: AppSpacing.lg),
+
+                  HpPrimaryButton(
+                    label: 'Generate Manual Colour Profile',
+                    leadingIcon: Icons.palette_outlined,
+                    onPressed: !studio.hasManualSelection
+                        ? null
+                        : () async {
+                            await studio.applyManualSkinTone();
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Personal colour profile created from your manual selection.',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                          },
+                  ),
+                  if (!studio.hasManualSelection) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Select both a skin depth and an undertone (or "Unsure") to continue.',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ],
+
+                // Empty State vs Analysis Result
+                const SizedBox(height: AppSpacing.xl),
+                if (result == null)
+                  HpCard(
+                    backgroundColor: colorScheme.surfaceContainerLow,
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ready When You Are',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'No skin tone has been assumed or pre-selected. Upload one or more photographs above or choose Manual Selection to view your personal colour profile.',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  )
+                else ...[
+                  _RegionalAnalysisSummaryCard(result: result),
+                  const SizedBox(height: AppSpacing.md),
+                  HpPrimaryButton(
+                    label: 'Try Colours on Your Photos',
+                    leadingIcon: Icons.palette_outlined,
                     onPressed: () => Navigator.of(context)
                         .pushNamed(AppRoutes.virtualTryOn),
-                    icon: const Icon(Icons.palette_outlined, size: 18),
-                    label: const Text('Try On Suggested Colours'),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   OutlinedButton.icon(
                     onPressed: () => Navigator.of(context)
                         .pushNamed(AppRoutes.personalColourProfile),
                     icon: const Icon(Icons.bookmarks_outlined, size: 18),
-                    label: const Text('Open Full Colour Report & Lookbook'),
+                    label: const Text('Open Full Personal Colour Profile'),
                   ),
                 ],
               ],
@@ -341,6 +509,12 @@ class _PhotoZoneCard extends StatelessWidget {
     final hasPhoto = photoPath != null && photoPath!.isNotEmpty;
     final fileExists = hasPhoto && File(photoPath!).existsSync();
 
+    final zoneIcon = switch (zone) {
+      StudioPhotoZone.face => Icons.face_outlined,
+      StudioPhotoZone.hand => Icons.back_hand_outlined,
+      StudioPhotoZone.neck => Icons.checkroom_outlined,
+    };
+
     return HpCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
@@ -349,8 +523,8 @@ class _PhotoZoneCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: 60,
+                height: 60,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainer,
@@ -359,16 +533,13 @@ class _PhotoZoneCard extends StatelessWidget {
                     color: hasPhoto
                         ? AppColors.mutedGold
                         : colorScheme.outlineVariant,
+                    width: hasPhoto ? 1.4 : 1,
                   ),
                 ),
                 child: fileExists
                     ? Image.file(File(photoPath!), fit: BoxFit.cover)
                     : Icon(
-                        hasPhoto
-                            ? Icons.check_circle_outline
-                            : (zone == StudioPhotoZone.hand
-                                ? Icons.back_hand_outlined
-                                : Icons.face_outlined),
+                        hasPhoto ? Icons.check_circle_outline : zoneIcon,
                         color: hasPhoto
                             ? colorScheme.primary
                             : colorScheme.onSurfaceVariant,
@@ -381,7 +552,7 @@ class _PhotoZoneCard extends StatelessWidget {
                   children: [
                     Text(zone.label, style: theme.textTheme.titleMedium),
                     Text(
-                      hasPhoto ? 'Added locally on device' : zone.helperText,
+                      hasPhoto ? 'Uploaded (original untouched)' : zone.helperText,
                       style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
                     ),
                   ],
@@ -389,12 +560,12 @@ class _PhotoZoneCard extends StatelessWidget {
               ),
               if (hasPhoto)
                 IconButton(
-                  tooltip: 'Remove photo',
+                  tooltip: 'Remove ${zone.label}',
                   onPressed: onRemove,
                   icon: Icon(
                     Icons.delete_outline,
                     size: 20,
-                    color: colorScheme.onSurfaceVariant,
+                    color: colorScheme.error,
                   ),
                 ),
             ],
@@ -407,12 +578,12 @@ class _PhotoZoneCard extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onTakePhoto,
                 icon: const Icon(Icons.photo_camera_outlined, size: 16),
-                label: Text(hasPhoto ? 'Retake' : 'Take Photo'),
+                label: Text(hasPhoto ? 'Replace (Camera)' : 'Capture Photo'),
               ),
               OutlinedButton.icon(
                 onPressed: onUploadPhoto,
                 icon: const Icon(Icons.photo_library_outlined, size: 16),
-                label: const Text('Upload Photo'),
+                label: Text(hasPhoto ? 'Replace (Gallery)' : 'Upload Photo'),
               ),
             ],
           ),
@@ -422,8 +593,8 @@ class _PhotoZoneCard extends StatelessWidget {
   }
 }
 
-class _SkinAnalysisResultCard extends StatelessWidget {
-  const _SkinAnalysisResultCard({required this.result});
+class _RegionalAnalysisSummaryCard extends StatelessWidget {
+  const _RegionalAnalysisSummaryCard({required this.result});
 
   final SkinAnalysisResult result;
 
@@ -431,15 +602,6 @@ class _SkinAnalysisResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final studio = SkinColourScope.of(context);
-    final suggestedClothing = studio.analysisService
-        .recommendedSwatchesFor(
-          catalog: studio.catalog,
-          category: TryOnCategory.clothing,
-          undertone: result.undertone,
-        )
-        .take(6)
-        .toList();
 
     return HpCard(
       backgroundColor: colorScheme.surfaceContainer,
@@ -450,8 +612,8 @@ class _SkinAnalysisResultCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
                   color: result.approximateShade.previewColor,
                   shape: BoxShape.circle,
@@ -464,7 +626,7 @@ class _SkinAnalysisResultCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Analysis Result (Approximate)',
+                      result.confidence.label.toUpperCase(),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.secondary,
                       ),
@@ -483,41 +645,16 @@ class _SkinAnalysisResultCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            result.paletteSummary,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Suggested Palette Preview',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: suggestedClothing.map((swatch) {
-              return Chip(
-                avatar: CircleAvatar(backgroundColor: swatch.color, radius: 9),
-                label: Text(swatch.name),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: AppSpacing.md),
           const Divider(),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Face, Neck & Hand Shade Comparison',
+            'Regional Breakdown (Face · Hand · Neck)',
             style: theme.textTheme.labelMedium?.copyWith(
               color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          for (final item in result.zoneComparisons) ...[
+          for (final region in result.regionalAnalyses) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Column(
@@ -525,24 +662,44 @@ class _SkinAnalysisResultCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      if (region.sampledColor != null) ...[
+                        Container(
+                          width: 14,
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: region.sampledColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: colorScheme.outlineVariant,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                      ],
                       Expanded(
                         child: Text(
-                          item.zone.label,
+                          region.zone.label,
                           style: theme.textTheme.labelMedium,
                         ),
                       ),
                       Text(
-                        item.captured ? 'Captured' : 'Not provided',
+                        region.provided
+                            ? (region.estimatedDepth != null
+                                ? '${region.estimatedDepth!.label} · ${region.estimatedUndertone?.label ?? ''}'
+                                : 'Retake Suggested')
+                            : 'Not provided',
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: item.captured
-                              ? colorScheme.primary
-                              : colorScheme.onSurfaceVariant,
+                          color: region.needsBetterPhoto
+                              ? colorScheme.error
+                              : colorScheme.primary,
                         ),
                       ),
                     ],
                   ),
                   Text(
-                    item.observation,
+                    region.needsBetterPhoto
+                        ? region.qualityWarning!
+                        : region.characteristics,
                     style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
                   ),
                 ],

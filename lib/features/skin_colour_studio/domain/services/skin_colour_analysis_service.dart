@@ -1,96 +1,143 @@
 import '../entities/skin_colour_entities.dart';
 
-/// Pure domain service separating skin-tone estimation, colour harmony logic,
-/// and foundation/palette recommendations from UI widgets.
+/// Pure domain service turning either regional photo analyses OR manual
+/// skin-tone selections into an inclusive, non-diagnostic Personal Colour Profile.
 ///
 /// IMPORTANT PRINCIPLES:
-/// - Celebrates every skin tone equally; never promotes lightening or bleaching.
-/// - Colour suggestions are gentle inspiration, never rigid beauty rules.
-/// - Frontend estimation is an approximate prototype until calibrated backend
-///   computer-vision analysis is integrated.
+/// - Never fabricates a skin tone when neither photos nor manual selection exist.
+/// - Never assumes face, hand, and neck share identical tones.
+/// - Recommends clothing, lipstick, nail, and jewellery colours to complement
+///   the user's natural complexion — never lightening or altering skin.
 class SkinColourAnalysisService {
   const SkinColourAnalysisService();
 
   static const String daylightGuidance =
-      'For more consistent colour observations, take photographs near a window in natural indirect daylight without filters or makeup.';
+      'Use natural daylight where possible, avoid beauty filters or coloured lighting, and keep your face, hands/nails, or neck & upper chest clearly visible.';
 
   static const String singlePhotoDisclaimer =
-      'Approximate cosmetic guide only — a single photograph varies with ambient lighting and camera sensors and is never an exact or medical skin tone measurement.';
+      'Ordinary photographs vary with lighting and camera sensors and cannot provide an exact or medical skin measurement. All colour palettes are optional suggestions, not rules.';
 
   static const String ethicalPrinciplesNote =
-      'Every skin shade is naturally radiant. All clothing, makeup, nail, and jewellery palettes here are optional styling suggestions — never beauty rules.';
+      'We recommend clothing and makeup colours that harmonize with your natural complexion — never changing, whitening, or filtering your actual skin.';
 
   static const String privacyNotice =
-      'Photos are completely optional and stay strictly on your device in local storage. They are never uploaded or shared without your explicit consent, and you can delete them anytime.';
+      'Photographs are personal data. They are processed locally on your device, never uploaded externally without consent, not permanently saved unless you opt in, and removable anytime.';
 
-  /// Produces an approximate skin colour profile using either optional
-  /// captured photos (prototype local estimation) or the user's self-selected
-  /// shade and undertone preference.
-  SkinAnalysisResult buildAnalysis({
-    required SkinShadeDepth selectedShade,
-    required SkinUndertone selectedUndertone,
-    required Map<StudioPhotoZone, String> capturedPhotos,
+  /// Builds a Personal Colour Profile from independent regional photo analyses
+  /// (Face, Hand, Neck) and/or manual user selections.
+  SkinAnalysisResult buildFromRegionalAndManual({
+    required List<RegionalSkinAnalysis> regionalAnalyses,
+    SkinShadeDepth? manualShade,
+    SkinUndertone? manualUndertone,
   }) {
-    final hasFace = (capturedPhotos[StudioPhotoZone.face] ?? '').isNotEmpty;
-    final hasNeck = (capturedPhotos[StudioPhotoZone.neck] ?? '').isNotEmpty;
-    final hasHand = (capturedPhotos[StudioPhotoZone.hand] ?? '').isNotEmpty;
+    RegionalSkinAnalysis? findZone(StudioPhotoZone zone) {
+      for (final r in regionalAnalyses) {
+        if (r.zone == zone) return r;
+      }
+      return null;
+    }
 
-    final seasonFamily = _seasonStyleFamily(selectedShade, selectedUndertone);
-    final foundationGuidance = _buildFoundationGuidance(
-      selectedShade,
-      selectedUndertone,
-    );
-    final paletteSummary = _buildPaletteSummary(
-      selectedShade,
-      selectedUndertone,
-    );
+    final face = findZone(StudioPhotoZone.face);
+    final hand = findZone(StudioPhotoZone.hand);
+    final neck = findZone(StudioPhotoZone.neck);
 
-    final comparisons = <ZoneShadeComparison>[
-      ZoneShadeComparison(
-        zone: StudioPhotoZone.face,
-        captured: hasFace,
-        approximateTone:
-            '${selectedShade.label} · ${selectedUndertone.label} undertone',
-        observation: hasFace
-            ? 'Face photo added locally. Observe cheek and jawline light reflection in indirect daylight alongside your selected shade.'
-            : 'No face photo uploaded — profile generated cleanly from your selected shade & undertone.',
-      ),
-      ZoneShadeComparison(
-        zone: StudioPhotoZone.neck,
-        captured: hasNeck,
-        approximateTone: hasNeck
-            ? '${selectedShade.label} (typically softer shadow than cheek)'
-            : 'Not provided',
-        observation: hasNeck
-            ? 'Neck area captured. Matching foundation along the jaw-to-neck transition creates the most seamless everyday finish.'
-            : 'Optional — upload a neck photo anytime to compare face-to-neck foundation harmony.',
-      ),
-      ZoneShadeComparison(
-        zone: StudioPhotoZone.hand,
-        captured: hasHand,
-        approximateTone: hasHand
-            ? '${selectedShade.label} (natural sun-exposed warmth)'
-            : 'Not provided',
-        observation: hasHand
-            ? 'Back of hand captured. Hands often show slightly deeper warmth from daily sun exposure; ideal for testing nail polish & jewellery metals.'
-            : 'Optional — add a back-of-hand photo anytime to preview nail polish and jewellery tones.',
-      ),
-    ];
+    final usableRegions = regionalAnalyses
+        .where(
+          (r) =>
+              r.provided &&
+              r.estimatedDepth != null &&
+              r.estimatedUndertone != null &&
+              r.confidence != AnalysisConfidence.unusable,
+        )
+        .toList();
+
+    final usedPhoto = usableRegions.isNotEmpty;
+
+    // Prioritize Face -> Neck -> Hand -> Manual for primary overall reference
+    final primaryRegion = (face != null && face.estimatedDepth != null)
+        ? face
+        : (neck != null && neck.estimatedDepth != null)
+            ? neck
+            : (hand != null && hand.estimatedDepth != null ? hand : null);
+
+    final overallDepth =
+        primaryRegion?.estimatedDepth ?? manualShade ?? SkinShadeDepth.medium;
+    final overallUndertone = primaryRegion?.estimatedUndertone ??
+        manualUndertone ??
+        SkinUndertone.unsure;
+
+    final overallConfidence = usedPhoto
+        ? (usableRegions.any((r) => r.confidence == AnalysisConfidence.moderate)
+            ? AnalysisConfidence.moderate
+            : AnalysisConfidence.low)
+        : AnalysisConfidence.manual;
+
+    final faceNeckRelation = _describeFaceNeckRelationship(face, neck);
 
     return SkinAnalysisResult(
-      approximateShade: selectedShade,
-      undertone: selectedUndertone,
-      seasonStyleFamily: seasonFamily,
-      foundationGuidance: foundationGuidance,
-      paletteSummary: paletteSummary,
-      zoneComparisons: comparisons,
-      usedUploadedPhoto: hasFace || hasNeck || hasHand,
+      approximateShade: overallDepth,
+      undertone: overallUndertone,
+      confidence: overallConfidence,
+      seasonStyleFamily: _seasonStyleFamily(overallDepth, overallUndertone),
+      foundationGuidance: _buildFoundationGuidance(
+        overallDepth,
+        overallUndertone,
+      ),
+      paletteSummary: _buildPaletteSummary(overallDepth, overallUndertone),
+      complimentComplexionNarrative: _buildComplementNarrative(
+        overallDepth,
+        overallUndertone,
+      ),
+      faceNeckRelationship: faceNeckRelation,
+      regionalAnalyses: regionalAnalyses,
+      usedUploadedPhoto: usedPhoto,
       analyzedAtIso: DateTime.now().toIso8601String(),
     );
   }
 
-  /// Filters and prioritizes swatches from the catalog that harmonize smoothly
-  /// with a given undertone while keeping all options open for experimentation.
+  /// Convenience wrapper for pure manual skin tone selection (no photos uploaded).
+  SkinAnalysisResult buildManualAnalysis({
+    required SkinShadeDepth selectedShade,
+    required SkinUndertone selectedUndertone,
+  }) {
+    final manualRegions = [
+      RegionalSkinAnalysis(
+        zone: StudioPhotoZone.face,
+        provided: false,
+        confidence: AnalysisConfidence.manual,
+        estimatedDepth: selectedShade,
+        estimatedUndertone: selectedUndertone,
+        characteristics:
+            'Manual selection: ${selectedShade.label} depth · ${selectedUndertone.label} undertone.',
+        guidanceNote:
+            'Upload a daylight face photo anytime for pixel-based regional estimation and live lipstick try-on.',
+      ),
+      const RegionalSkinAnalysis(
+        zone: StudioPhotoZone.hand,
+        provided: false,
+        confidence: AnalysisConfidence.manual,
+        characteristics: 'Not provided',
+        guidanceNote:
+            'Optional — upload a hand photo anytime for independent hand skin analysis.',
+      ),
+      const RegionalSkinAnalysis(
+        zone: StudioPhotoZone.neck,
+        provided: false,
+        confidence: AnalysisConfidence.manual,
+        characteristics: 'Not provided',
+        guidanceNote:
+            'Optional — upload a neck & upper-body photo anytime for clothing colour comparison.',
+      ),
+    ];
+
+    return buildFromRegionalAndManual(
+      regionalAnalyses: manualRegions,
+      manualShade: selectedShade,
+      manualUndertone: selectedUndertone,
+    );
+  }
+
+  /// Filters swatches harmonizing with [undertone] while keeping all options open.
   List<StudioColourSwatch> recommendedSwatchesFor({
     required List<StudioColourSwatch> catalog,
     required TryOnCategory category,
@@ -98,16 +145,49 @@ class SkinColourAnalysisService {
   }) {
     final inCategory =
         catalog.where((item) => item.category == category).toList();
+    if (undertone == SkinUndertone.unsure) {
+      return inCategory;
+    }
     final matched = inCategory
         .where((item) => item.recommendedUndertones.contains(undertone))
         .toList();
     return matched.isNotEmpty ? matched : inCategory;
   }
 
+  String _describeFaceNeckRelationship(
+    RegionalSkinAnalysis? face,
+    RegionalSkinAnalysis? neck,
+  ) {
+    final hasFace = face != null && face.provided && face.estimatedDepth != null;
+    final hasNeck = neck != null && neck.provided && neck.estimatedDepth != null;
+
+    if (hasFace && hasNeck) {
+      final faceIdx = face.estimatedDepth!.index;
+      final neckIdx = neck.estimatedDepth!.index;
+      if (faceIdx == neckIdx &&
+          face.estimatedUndertone == neck.estimatedUndertone) {
+        return 'Your face and neck photos show a very close tonal depth (${face.estimatedDepth!.label}) and similar undertone — clothing colours near the collarbone will frame your face seamlessly.';
+      }
+      if (neckIdx < faceIdx) {
+        return 'Your neck appears slightly lighter than your face (very common from daily outdoor light). Choose necklines and foundation tones that bridge both smoothly.';
+      }
+      if (neckIdx > faceIdx) {
+        return 'Your neck carries slightly deeper warmth than your cheek area. Rich, grounded neckline colours harmonize both regions effortlessly.';
+      }
+      return 'Your face (${face.estimatedUndertone?.label ?? ''}) and neck (${neck.estimatedUndertone?.label ?? ''}) show subtle undertone variation — balanced neutrals and jewel tones flatter both together.';
+    }
+    if (hasNeck) {
+      return 'Neck & upper-body photo analysed (${neck.estimatedDepth!.label}, ${neck.estimatedUndertone?.label ?? 'neutral'}). Add a face photo anytime to compare face-to-neck balance.';
+    }
+    if (hasFace) {
+      return 'Face photo analysed (${face.estimatedDepth!.label}). Add an optional neck & upper-body photo anytime to compare face-to-neck harmony.';
+    }
+    return 'Upload both a face photo and a neck & upper-body photo to compare face-to-neck tonal harmony.';
+  }
+
   String _seasonStyleFamily(SkinShadeDepth shade, SkinUndertone undertone) {
-    final isDeeper = shade == SkinShadeDepth.mediumDeep ||
-        shade == SkinShadeDepth.deep ||
-        shade == SkinShadeDepth.richDeep;
+    final isDeeper =
+        shade == SkinShadeDepth.tan || shade == SkinShadeDepth.deep;
     return switch (undertone) {
       SkinUndertone.warm =>
         isDeeper ? 'Rich Warm Autumn' : 'Soft Golden Autumn',
@@ -117,6 +197,7 @@ class SkinColourAnalysisService {
         isDeeper ? 'Velvet Neutral Classic' : 'Timeless Soft Neutral',
       SkinUndertone.olive =>
         isDeeper ? 'Deep Earthy Olive' : 'Warm Muted Olive',
+      SkinUndertone.unsure => 'Balanced Universal Palette',
     };
   }
 
@@ -124,21 +205,30 @@ class SkinColourAnalysisService {
     SkinShadeDepth shade,
     SkinUndertone undertone,
   ) {
-    final undertoneCue = switch (undertone) {
-      SkinUndertone.warm => 'golden or warm-peach base (avoid ashy grey tones)',
+    final cue = switch (undertone) {
+      SkinUndertone.warm => 'golden or warm-peach base (avoid ashy grey casts)',
       SkinUndertone.cool => 'soft rosy or cool-beige base (avoid overly yellow tones)',
       SkinUndertone.neutral =>
-        'balanced neutral base that blends smoothly into both jaw and neck',
+        'balanced neutral base that blends smoothly along jaw and neck',
       SkinUndertone.olive =>
         'neutral-olive or muted golden-beige base to prevent orange or chalky casts',
+      SkinUndertone.unsure =>
+        'sheer neutral-to-golden swatch tested along the jawline in indirect daylight',
     };
-    return 'For an approximate ${shade.label.toLowerCase()} depth with ${undertone.label.toLowerCase()} undertone, test swatches along the jawline in daylight looking for a $undertoneCue. Match to your natural neck tone rather than trying to lighten your complexion.';
+    return 'For an approximate ${shade.label.toLowerCase()} depth (${undertone.label.toLowerCase()} undertone), test along the jawline in natural daylight looking for a $cue. Match your natural neck skin rather than trying to lighten your complexion.';
   }
 
   String _buildPaletteSummary(
     SkinShadeDepth shade,
     SkinUndertone undertone,
   ) {
-    return '${undertone.stylingDirection} These colours are inspiration to highlight your natural ${shade.label.toLowerCase()} radiance — wear any shade that makes you feel confident.';
+    return '${undertone.stylingDirection} These colours are inspiration to complement your natural ${shade.label.toLowerCase()} complexion.';
+  }
+
+  String _buildComplementNarrative(
+    SkinShadeDepth shade,
+    SkinUndertone undertone,
+  ) {
+    return 'Surrounding your natural ${shade.label.toLowerCase()} complexion with harmonious ${undertone.label.toLowerCase()}-friendly clothing and lip shades creates balanced contrast — helping your eyes and natural skin appear calm, radiant, and well-rested without ever altering or lightening your actual skin tone.';
   }
 }
