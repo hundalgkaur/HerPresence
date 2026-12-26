@@ -6,6 +6,7 @@ import '../features/communication/presentation/state/communication_controller.da
 import '../features/confidence/presentation/state/academy_controller.dart';
 import '../features/fashion/presentation/state/fashion_controller.dart';
 import '../features/grooming/presentation/state/grooming_controller.dart';
+import '../features/presence_academy/presentation/state/presence_controller.dart';
 import '../features/profile/presentation/state/profile_controller.dart';
 import '../features/skin_colour_studio/presentation/state/skin_colour_controller.dart';
 import 'routes/app_router.dart';
@@ -23,6 +24,7 @@ class HerPresenceApp extends StatefulWidget {
     this.groomingController,
     this.challengesController,
     this.skinColourController,
+    this.presenceController,
     this.initialRoute = AppRoutes.splash,
   });
 
@@ -33,6 +35,7 @@ class HerPresenceApp extends StatefulWidget {
   final GroomingController? groomingController;
   final ChallengesController? challengesController;
   final SkinColourController? skinColourController;
+  final PresenceController? presenceController;
   final String initialRoute;
 
   @override
@@ -47,6 +50,7 @@ class _HerPresenceAppState extends State<HerPresenceApp> {
   late final GroomingController _groomingController;
   late final ChallengesController _challengesController;
   late final SkinColourController _skinColourController;
+  late final PresenceController _presenceController;
 
   late final bool _ownsProfileController;
   late final bool _ownsFashionController;
@@ -55,6 +59,7 @@ class _HerPresenceAppState extends State<HerPresenceApp> {
   late final bool _ownsGroomingController;
   late final bool _ownsChallengesController;
   late final bool _ownsSkinColourController;
+  late final bool _ownsPresenceController;
 
   @override
   void initState() {
@@ -66,6 +71,7 @@ class _HerPresenceAppState extends State<HerPresenceApp> {
     _ownsGroomingController = widget.groomingController == null;
     _ownsChallengesController = widget.challengesController == null;
     _ownsSkinColourController = widget.skinColourController == null;
+    _ownsPresenceController = widget.presenceController == null;
 
     _profileController = widget.profileController ?? ProfileController();
     _fashionController = widget.fashionController ?? FashionController();
@@ -77,6 +83,7 @@ class _HerPresenceAppState extends State<HerPresenceApp> {
         widget.challengesController ?? ChallengesController();
     _skinColourController =
         widget.skinColourController ?? SkinColourController();
+    _presenceController = widget.presenceController ?? PresenceController();
   }
 
   @override
@@ -88,6 +95,7 @@ class _HerPresenceAppState extends State<HerPresenceApp> {
     if (_ownsGroomingController) _groomingController.dispose();
     if (_ownsChallengesController) _challengesController.dispose();
     if (_ownsSkinColourController) _skinColourController.dispose();
+    if (_ownsPresenceController) _presenceController.dispose();
     super.dispose();
   }
 
@@ -107,19 +115,22 @@ class _HerPresenceAppState extends State<HerPresenceApp> {
                 controller: _challengesController,
                 child: SkinColourScope(
                   controller: _skinColourController,
-                  child: MaterialApp(
-                    title: AppConstants.appName,
-                    debugShowCheckedModeBanner: false,
-                    theme: AppTheme.light,
-                    darkTheme: AppTheme.dark,
-                    themeMode: ThemeMode.light,
-                    initialRoute: widget.initialRoute,
-                    onGenerateInitialRoutes: (initialRoute) => [
-                      AppRouter.onGenerateRoute(
-                        RouteSettings(name: initialRoute),
-                      ),
-                    ],
-                    onGenerateRoute: AppRouter.onGenerateRoute,
+                  child: PresenceScope(
+                    controller: _presenceController,
+                    child: MaterialApp(
+                      title: AppConstants.appName,
+                      debugShowCheckedModeBanner: false,
+                      theme: AppTheme.light,
+                      darkTheme: AppTheme.dark,
+                      themeMode: ThemeMode.light,
+                      initialRoute: widget.initialRoute,
+                      onGenerateInitialRoutes: (initialRoute) => [
+                        AppRouter.onGenerateRoute(
+                          RouteSettings(name: initialRoute),
+                        ),
+                      ],
+                      onGenerateRoute: AppRouter.onGenerateRoute,
+                    ),
                   ),
                 ),
               ),

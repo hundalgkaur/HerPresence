@@ -289,6 +289,55 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                HpCard(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  onTap: () => Navigator.of(context)
+                      .pushNamed(AppRoutes.presenceAcademy),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainer,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.mutedGold,
+                            width: 1,
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.auto_awesome_outlined,
+                          size: 18,
+                          color: colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Presence Academy',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            Text(
+                              'Sitting, walking, expressions, voice & occasion coach',
+                              style: theme.textTheme.bodyMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

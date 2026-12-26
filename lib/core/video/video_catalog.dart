@@ -2,6 +2,7 @@ import '../../features/communication/domain/entities/communication_entities.dart
 import '../../features/confidence/domain/entities/academy_entities.dart';
 import '../../features/fashion/domain/entities/fashion_entities.dart';
 import '../../features/grooming/domain/entities/grooming_entities.dart';
+import '../../features/presence_academy/domain/entities/presence_entities.dart';
 import '../constants/app_assets.dart';
 
 /// Backend-ready video metadata entity kept strictly separate from UI widgets.
@@ -163,6 +164,49 @@ abstract final class VideoCatalog {
       sourceAttribution: useFlower
           ? 'Sample MP4 · MDN CC0 Public Domain (verified stream)'
           : 'Sample MP4 · Flutter API Docs (verified stream)',
+      isSampleStream: true,
+    );
+  }
+
+  /// Presence Academy interactive coaching lessons.
+  static VideoMediaItem forPresenceLesson(PresenceLesson lesson) {
+    final (url, duration, attribution) = switch (lesson.category) {
+      PresenceCategory.sittingStyle => (
+          _mdnFlowerUrl,
+          '0:05',
+          'Sample MP4 · MDN CC0 Public Domain (verified stream)',
+        ),
+      PresenceCategory.walkingStyle => (
+          _flutterButterflyUrl,
+          '0:07',
+          'Sample MP4 · Flutter API Docs (verified stream)',
+        ),
+      PresenceCategory.smileExpressions => (
+          _flutterBeeUrl,
+          '0:04',
+          'Sample MP4 · Flutter API Docs (verified stream)',
+        ),
+      PresenceCategory.communicationCoach => (
+          _w3cSintelTrailerUrl,
+          '0:52',
+          'Sample MP4 · W3C / Blender CC-BY (verified stream)',
+        ),
+      PresenceCategory.bodyLanguage || PresenceCategory.dailyConfidence => (
+          _flutterButterflyUrl,
+          '0:07',
+          'Sample MP4 · Flutter API Docs (verified stream)',
+        ),
+    };
+
+    return VideoMediaItem(
+      id: 'video_${lesson.id}',
+      module: lesson.category.fullTitle,
+      title: lesson.title,
+      subtitle: '${lesson.subgroup} · ${lesson.durationLabel}',
+      videoUrl: url,
+      posterAsset: lesson.imageAsset,
+      durationLabel: duration,
+      sourceAttribution: attribution,
       isSampleStream: true,
     );
   }

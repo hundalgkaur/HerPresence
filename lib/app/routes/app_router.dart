@@ -33,6 +33,13 @@ import '../../features/grooming/presentation/screens/saved_beauty_tips_screen.da
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/onboarding/presentation/screens/welcome_screen.dart';
+import '../../features/presence_academy/domain/entities/presence_entities.dart';
+import '../../features/presence_academy/presentation/screens/context_coaching_screen.dart';
+import '../../features/presence_academy/presentation/screens/daily_confidence_screen.dart';
+import '../../features/presence_academy/presentation/screens/presence_academy_home_screen.dart';
+import '../../features/presence_academy/presentation/screens/presence_category_screen.dart';
+import '../../features/presence_academy/presentation/screens/presence_lesson_detail_screen.dart';
+import '../../features/presence_academy/presentation/screens/things_to_avoid_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/personal_profile_screen.dart';
 import '../../features/skin_colour_studio/presentation/screens/personal_colour_profile_screen.dart';
@@ -95,6 +102,20 @@ abstract final class AppRouter {
       AppRoutes.personalColourProfile => const PersonalColourProfileScreen(),
       AppRoutes.skincareEducation => const SkincareEducationScreen(),
       AppRoutes.skincareRoutineBuilder => const SkincareRoutineBuilderScreen(),
+      AppRoutes.presenceAcademy => const PresenceAcademyHomeScreen(),
+      AppRoutes.presenceCategory => settings.arguments is PresenceCategory
+          ? PresenceCategoryScreen(
+              category: settings.arguments as PresenceCategory,
+            )
+          : const PresenceAcademyHomeScreen(),
+      AppRoutes.presenceLessonDetail => settings.arguments is PresenceLesson
+          ? PresenceLessonDetailScreen(
+              lesson: settings.arguments as PresenceLesson,
+            )
+          : const PresenceAcademyHomeScreen(),
+      AppRoutes.presenceContextCoach => const ContextCoachingScreen(),
+      AppRoutes.presenceDailyConfidence => const DailyConfidenceScreen(),
+      AppRoutes.presenceThingsToAvoid => const ThingsToAvoidScreen(),
       AppRoutes.dailyChallenges => const DailyChallengesScreen(),
       AppRoutes.thirtyDayProgramme => const ThirtyDayProgrammeScreen(),
       AppRoutes.growthJournal => const GrowthJournalScreen(),

@@ -40,6 +40,14 @@ abstract final class AppRoutes {
       '/skin-colour-studio/skincare-education';
   static const String skincareRoutineBuilder =
       '/skin-colour-studio/routine-builder';
+  static const String presenceAcademy = '/presence-academy';
+  static const String presenceCategory = '/presence-academy/category';
+  static const String presenceLessonDetail = '/presence-academy/lesson';
+  static const String presenceContextCoach = '/presence-academy/context-coach';
+  static const String presenceDailyConfidence =
+      '/presence-academy/daily-confidence';
+  static const String presenceThingsToAvoid =
+      '/presence-academy/things-to-avoid';
   static const String dailyChallenges = '/daily-challenges';
   static const String thirtyDayProgramme = '/daily-challenges/programme';
   static const String growthJournal = '/daily-challenges/journal';
