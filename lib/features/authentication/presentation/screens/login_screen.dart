@@ -7,6 +7,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/hp_brand_header.dart';
 import '../../../../core/widgets/hp_primary_button.dart';
 import '../../../../core/widgets/hp_text_field.dart';
+import '../../../profile/presentation/state/profile_controller.dart';
 import '../widgets/social_auth_button.dart';
 
 /// 06 · Login Screen — Faithfully implements Stitch `LoginScreen.html` with form validation.
@@ -23,10 +24,17 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
-  void _handleSignIn() {
+  Future<void> _handleSignIn() async {
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
+    final profileController = ProfileScope.maybeOf(context);
+    if (profileController != null) {
+      await profileController.signInUser(
+        email: _emailController.text.trim(),
+      );
+    }
+    if (!mounted) return;
     Navigator.of(context).pushNamedAndRemoveUntil(
       AppRoutes.dashboard,
       (_) => false,
@@ -116,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               children: [
                                 HpTextField(
                                   label: 'Email',
-                                  hintText: 'elena@herpresence.app',
+                                  hintText: 'you@example.com',
                                   prefixIcon: Icons.mail_outline,
                                   controller: _emailController,
                                   validator: Validators.email,

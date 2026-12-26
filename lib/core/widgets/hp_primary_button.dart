@@ -32,10 +32,14 @@ class HpPrimaryButton extends StatelessWidget {
             Icon(leadingIcon, size: 18),
             const SizedBox(width: AppSpacing.sm),
           ],
-          Text(
-            label,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.onPrimary,
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onPrimary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           if (trailingIcon != null) ...[

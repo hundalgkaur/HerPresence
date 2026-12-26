@@ -21,8 +21,8 @@ class PracticeModuleItem {
 }
 
 class DashboardMockData {
-  static const String greetingEyebrow = 'FRIDAY · MORNING RITUAL';
-  static const String greetingTitle = 'Good morning, Elena';
+  static const String greetingEyebrow = 'DAILY · MORNING RITUAL';
+  static const String greetingTitle = 'Good morning';
   static const String avatarAsset = AppAssets.avatarElena;
 
   static const int presenceScore = 84;

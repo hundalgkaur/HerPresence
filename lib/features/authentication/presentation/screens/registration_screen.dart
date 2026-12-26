@@ -8,6 +8,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/hp_brand_header.dart';
 import '../../../../core/widgets/hp_primary_button.dart';
 import '../../../../core/widgets/hp_text_field.dart';
+import '../../../profile/presentation/state/profile_controller.dart';
 
 /// 07 · Registration Screen — Faithfully implements Stitch `RegistrationScreen.html`
 /// with full form validation, presence goal chips, and terms consent.
@@ -36,7 +37,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   bool _acceptedTerms = true;
   bool _showTermsError = false;
 
-  void _handleCreateAccount() {
+  Future<void> _handleCreateAccount() async {
     final isFormValid = _formKey.currentState?.validate() ?? false;
     setState(() => _showTermsError = !_acceptedTerms);
 
@@ -44,6 +45,16 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       return;
     }
 
+    final profileController = ProfileScope.maybeOf(context);
+    if (profileController != null) {
+      await profileController.registerUser(
+        fullName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        primaryGoal: _selectedGoal,
+      );
+    }
+
+    if (!mounted) return;
     Navigator.of(context).pushNamedAndRemoveUntil(
       AppRoutes.dashboard,
       (_) => false,
@@ -106,7 +117,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                               children: [
                                 HpTextField(
                                   label: 'Full name',
-                                  hintText: 'Elena Vance',
+                                  hintText: 'Enter your full name',
                                   prefixIcon: Icons.person_outline,
                                   controller: _nameController,
                                   validator: Validators.fullName,
@@ -117,7 +128,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                 const SizedBox(height: AppSpacing.md),
                                 HpTextField(
                                   label: 'Email',
-                                  hintText: 'elena@herpresence.app',
+                                  hintText: 'you@example.com',
                                   prefixIcon: Icons.mail_outline,
                                   controller: _emailController,
                                   validator: Validators.email,

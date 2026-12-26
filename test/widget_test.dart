@@ -119,7 +119,7 @@ void main() {
     // Enter valid credentials
     await tester.enterText(
       find.byType(TextFormField).at(0),
-      'elena@herpresence.app',
+      'gagandeep@example.com',
     );
     await tester.enterText(
       find.byType(TextFormField).at(1),
@@ -130,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeDashboardScreen), findsOneWidget);
-    expect(find.text('Good morning, Elena'), findsOneWidget);
+    expect(find.text('Good morning'), findsOneWidget);
     expect(find.text('84'), findsOneWidget);
     expect(find.text('12-day streak'), findsOneWidget);
     expect(find.text('The Two-Second Pause'), findsOneWidget);
@@ -164,10 +164,10 @@ void main() {
     expect(find.text('Please enter your password.'), findsOneWidget);
 
     // Fill valid registration details and select a goal chip
-    await tester.enterText(find.byType(TextFormField).at(0), 'Elena Vance');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Gagandeep Kaur');
     await tester.enterText(
       find.byType(TextFormField).at(1),
-      'elena@herpresence.app',
+      'gagandeep@example.com',
     );
     await tester.enterText(find.byType(TextFormField).at(2), 'presence123');
     await tester.tap(find.text('Posture'));
@@ -194,7 +194,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Good morning, Elena'), findsOneWidget);
+    expect(find.text('Good morning'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Stylist'), findsOneWidget);
     expect(find.text('Academy'), findsOneWidget);

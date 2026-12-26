@@ -25,9 +25,13 @@ class HpBrandHeader extends StatelessWidget {
       children: [
         const HpStarburst(size: 16),
         const SizedBox(width: AppSpacing.xs),
-        Text(
-          AppConstants.appName,
-          style: theme.textTheme.headlineMedium,
+        Flexible(
+          child: Text(
+            AppConstants.appName,
+            style: theme.textTheme.headlineMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ],
     );
@@ -58,7 +62,8 @@ class HpBrandHeader extends StatelessWidget {
             ),
           ),
         ),
-        brandTitle,
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(child: Center(child: brandTitle)),
         const SizedBox(width: 40, height: 40),
       ],
     );

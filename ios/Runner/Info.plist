@@ -43,6 +43,10 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>HerPresence uses the camera only with your permission for optional Skin &amp; Colour Studio photos processed locally on your device.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>HerPresence accesses your photo library only when you choose to upload an optional photo to Skin &amp; Colour Studio.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 </dict>
